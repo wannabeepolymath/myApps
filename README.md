@@ -1,6 +1,6 @@
 # myApps
 
-Download links for all my apps. This repo is public and holds **only releases** (DMGs and update files). Each app's source code stays in its own private repo.
+This repo is public and holds **only releases** (DMGs and update files). Each app's source code stays in its own private repo.
 
 ## Download links
 
