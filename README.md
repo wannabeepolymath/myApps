@@ -44,13 +44,60 @@ Upload first, then retitle. Witty's updater reads the version from the title, so
 
 ## Adding a new app
 
+Example: an app called **MyApp**. Its slug is `myapp`: lowercase, no spaces. The slug is the tag name and part of the download link, so pick it once and never change it.
+
+### 1. In the app's source repo, add this repo as the `release` remote, never as `origin`
+
+The app's source code stays in its own private repo (`origin`). This repo is public and only ever receives release files (DMGs), never code. So add it under the name `release`, and disable pushing to it:
+
 ```bash
-R=wannabeepolymath/myApps
-gh release create myapp-v1.0.0 MyApp.dmg -R $R --title "MyApp 1.0.0" --notes "MyApp 1.0.0" --latest=false
-gh release create myapp        MyApp.dmg -R $R --title "MyApp 1.0.0" --notes "Always the newest MyApp." --latest=false
+git remote add release https://github.com/wannabeepolymath/myApps.git
+git remote set-url --push release DISABLED-never-push-code-here
+git remote -v   # origin = your private source repo, release = myApps (push DISABLED)
 ```
 
-Then add a row to the table above. Its link is `https://github.com/wannabeepolymath/myApps/releases/download/myapp/MyApp.dmg`.
+- **Never** run `git remote set-url origin …myApps.git` or `git push release`. Either one would publish the app's source code.
+- Releases go up with `gh release … -R wannabeepolymath/myApps`, which uploads files only. GitHub creates the tag itself, and no git push happens.
+
+### 2. Create the first two releases
+
+```bash
+R=wannabeepolymath/myApps
+# permanent, versioned release (the history)
+gh release create myapp-v1.0.0 MyApp.dmg -R $R --title "MyApp 1.0.0" --notes "MyApp 1.0.0" --latest=false
+# fixed release (the download link); its title always names the current version
+gh release create myapp MyApp.dmg -R $R --title "MyApp 1.0.0" --notes "Always the newest MyApp." --latest=false
+```
+
+- The DMG's file name must stay the same in every release (`MyApp.dmg`, no version in it). The link depends on it.
+- Always pass `--latest=false`. This repo holds many apps, so GitHub's "Latest" badge means nothing here, and no link or updater may rely on `releases/latest`.
+
+### 3. Use the link
+
+```
+https://github.com/wannabeepolymath/myApps/releases/download/myapp/MyApp.dmg
+```
+
+Put it on the app's website. Then add a row to the **Download links** table at the top of this README and commit that README change here. README edits are the only commits this repo gets.
+
+### 4. Every later version
+
+Follow **Releasing a new version** above. In order: create `myapp-v<version>`, upload the new `MyApp.dmg` to `myapp` with `--clobber`, then retitle `myapp`. Ideally, script this in the app's repo the way Witty (`tools/release.sh`) and Clueless (`apps/desktop/scripts/release.ts`) do. Their scripts read the `release` remote, or a constant set to `wannabeepolymath/myApps`.
+
+### 5. If the app auto-updates
+
+Point its updater at the app's fixed release, never at `releases/latest`:
+- **Electron (electron-updater):** in `package.json` → `build.publish`, set `{ "provider": "generic", "url": "https://github.com/wannabeepolymath/myApps/releases/download/myapp" }`. Each release uploads the zip and blockmap first, then `latest-mac.yml`, to both the versioned and the fixed release.
+- **Custom updater:** read `https://api.github.com/repos/wannabeepolymath/myApps/releases/tags/myapp`, take the version from the release title, and check the DMG against the asset's `digest` (sha256).
+
+### Checklist
+
+- [ ] `release` remote added, push disabled, `origin` untouched
+- [ ] `myapp-v<version>` and `myapp` releases exist, both `--latest=false`
+- [ ] DMG has a fixed name, no version in it
+- [ ] Website uses `…/releases/download/myapp/MyApp.dmg`
+- [ ] Row added to the table in this README
+- [ ] Updater (if any) points at the fixed `myapp` release
 
 ## Auto-updates
 
