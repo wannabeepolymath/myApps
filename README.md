@@ -108,7 +108,10 @@ Point its updater at the app's fixed release, never at `releases/latest`:
 
 Clueless uploads the zip and its blockmap before `latest-mac.yml`, so the feed never names a file that isn't there yet.
 
-**Older installs:** Witty ≤ 0.4.2 and Clueless ≤ 0.1.1 check the old repos (`witty-download`, `clueless-download`) for updates. The release scripts still publish each new version there too, so those installs get one update that moves them over to this repo. Once nobody runs those versions, delete that step from the scripts and archive the old repos. Don't delete them: archived repos keep serving their files.
+**Older installs:** Witty 0.4.0–0.4.2 and Clueless ≤ 0.1.1 check the old repos (`witty-download`, `clueless-download`) for updates, via their `releases/latest`. The release scripts still publish each new version there too, so those installs get one update that moves them over to this repo. Once nobody runs those versions, delete that step from the scripts and archive the old repos. Never delete them: archived repos keep serving their files.
+
+- `witty-download` was deleted and recreated on 2026-12-11 with `v0.5.0` (the same `Witty.dmg` as `witty-v0.5.0` here), so Witty 0.4.x updates again.
+- `clueless-download` does not exist right now, so Clueless ≤ 0.1.1 can't update itself until it is recreated with a current release.
 
 ## Rules
 
